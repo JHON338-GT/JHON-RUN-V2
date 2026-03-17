@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JHON RUN - DEV BY JHON338</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            font-family: 'Luckiest Guy', cursive, sans-serif;
+            margin: 0; padding: 0;
+            letter-spacing: 1px;
+        }
+
+        body {
+            background-color: #111; 
+            background-image: url('bg1.png'); 
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            touch-action: none;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            max-height: 850px;
+            background: url('bg1.png') center/cover no-repeat; 
+            border: 8px solid #000;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            background-color: transparent; 
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        /* HEADER & FOOTER */
+        .header-title {
+            text-align: center;
+            padding: 10px 0;
+            background: url('layar1.png') center/cover no-repeat !important; 
+            border-bottom: 6px solid #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 70px;
+        }
+        .header-title img {
+            max-height: 45px;
+            filter: drop-shadow(3px 3px 0px #000);
+        }
+
+        .footer-title {
+            text-align: center;
+            font-size: 20px;
+            padding: 10px 0;
+            background: url('layar\ 2.png') center/cover no-repeat !important; 
+            color: transparent !important; 
+            border-top: 6px solid #000;
+            margin-top: auto;
+            text-shadow: none !important;
+            min-height: 50px;
+        }
+
+        /* ANIMASI UNTUK UI */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-spinner {
+            width: 35px; height: 35px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid #ffde59;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 15px auto 20px auto;
+            box-shadow: 0 0 5px #000;
+        }
+
+        .btn-menu {
+            display: block;
+            width: 80%;
+            margin: 15px auto;
+            padding: 15px;
+            font-size: 35px;
+            background: white;
+            color: black;
+            border: 6px solid #000;
+            box-shadow: 6px 6px 0 #000;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.1s;
+        }
+        .btn-menu:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 #000; }
+        .btn-red { background: #ff3131; color: white; }
+
+        .btn-img-wrapper {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            color: transparent !important; 
+            margin: 12px auto !important; 
+            display: block;
+            cursor: pointer;
+            position: relative;
+            z-index: 10;
+        }
+        .btn-img-wrapper img {
+            width: 170px; 
+            height: auto;
+            -webkit-user-drag: none; 
+            filter: drop-shadow(5px 5px 0px #000);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn-img-wrapper:active img {
+            transform: translate(4px, 4px) scale(0.95);
+            filter: drop-shadow(0px 0px 0px #000);
+        }
+
+        .content-center {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            z-index: 20;
+        }
+
+        #input-key {
+            display: block; 
+            width: 75%; 
+            margin: 20px auto; 
+            padding: 12px 20px; 
+            font-size: 26px; 
+            text-align: center;
+            background: url('blokkey.png') center/100% 100% no-repeat transparent !important;
+            color: #ffde59 !important;
+            border: none !important; 
+            border-radius: 0;
+            font-family: 'Luckiest Guy', cursive; 
+            text-transform: uppercase;
+            box-shadow: none !important;
+            text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 3px 3px 0 #000;
+            outline: none;
+        }
+        #input-key::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+            text-shadow: none;
+        }
+
+        #game-canvas-area {
+            flex-grow: 1;
+            position: relative;
+            border-bottom: 6px solid #000;
+            background-color: transparent;
+        }
+        canvas { display: block; width: 100%; height: 100%; }
+
+        #ui-top {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 5;
+        }
+        #score-board {
+            display: flex;
+            flex-direction: column;
+        }
+        .score-text {
+            font-size: 26px; 
+            color: white; 
+            text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 3px 3px 0 #000; 
+            line-height: 1.1;
+        }
+        
+        #btn-use-effect {
+            pointer-events: auto;
+            margin-top: 8px;
+            padding: 0;
+            background: url('pakai\ efek.png') center/contain no-repeat !important;
+            background-color: transparent !important;
+            color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            cursor: pointer;
+            width: 140px;
+            height: 45px;
+            transition: transform 0.1s ease;
+        }
+        #btn-use-effect:active { transform: translate(3px,3px) scale(0.95); }
+
+        #btn-pause {
+            pointer-events: auto; 
+            width: 50px;
+            height: 50px;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #btn-pause img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(3px 3px 0px #000);
+            -webkit-user-drag: none;
+            transition: transform 0.1s ease;
+        }
+        #btn-pause:active img { transform: translate(3px,3px) scale(0.90); }
+
+        #controls-area {
+            background: transparent !important;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .control-img-btn {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        .control-img-btn img {
+            width: 65px; height: 65px;
+            object-fit: contain;
+            -webkit-user-drag: none;
+            filter: drop-shadow(4px 4px 0px #000);
+            transition: transform 0.1s ease;
+        }
+        .control-img-btn:active img {
+            transform: translate(3px, 3px) scale(0.90);
+            filter: drop-shadow(0px 0px 0px #000);
+        }
+
+        .d-pad { display: flex; gap: 10px; }
+
+        #start-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 38px;
+            text-shadow: 3px 3px 0 #ff3131, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 4px 4px 0 #000;
+            z-index: 10;
+            text-align: center;
+        }
+
+        #popup-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .popup-title-main { 
+            color: #ff3131; 
+            font-size: 50px; 
+            margin-bottom: 5px; 
+            text-align: center; 
+            text-shadow: 4px 4px 0 #000, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff; 
+        }
+        .popup-title-sub { 
+            color: white; 
+            font-size: 30px; 
+            margin-bottom: 25px; 
+            text-align: center;
+            text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+        }
+
+        #custom-alert-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: none;
+            flex-direction: column; justify-content: center; align-items: center; z-index: 200;
+        }
+        
+        #custom-alert-box {
+            background: transparent; 
+            border: none; 
+            box-shadow: none;
+            padding: 20px; width: 90%; max-width: 350px; text-align: center;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        #custom-alert-text {
+            color: #ff3131; font-size: 38px; margin-bottom: 25px; line-height: 1.1; 
+            text-shadow: 3px 3px 0 #000, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff;
+            animation: pulse 1.5s infinite;
+        }
+
+        .shop-text {
+            font-size: 35px; text-align: center; margin-bottom: 10px;
+            text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    
+    <div class="header-title">
+        <img src="logojhon1.png" alt="JHON RUN">
+    </div>
+
+    <div id="screen-splash" class="screen active">
+        <div class="content-center">
+            <img src="logojhon1.png" alt="LOGO BESAR" style="width: 85%; max-width: 300px; margin: 0 auto; filter: drop-shadow(6px 6px 0px #000); animation: float 3s ease-in-out infinite;">
+            
+            <div class="loading-spinner"></div>
+
+            <button class="btn-menu btn-img-wrapper" onclick="masukMenuPlay()">
+                <img src="masuk.png" alt="MULAI" style="animation: pulse 2s infinite; width: 190px;">
+            </button>
+        </div>
+    </div>
+
+    <div id="screen-menu" class="screen">
+        <div class="content-center">
+            <button class="btn-menu btn-img-wrapper" onclick="switchScreen('screen-game')">
+                <img src="play.png" alt="PLAY">
+            </button>
+            <button class="btn-menu btn-img-wrapper" onclick="switchScreen('screen-shop')">
+                <img src="shop.png" alt="SHOP">
+            </button>
+            <button class="btn-menu btn-img-wrapper" onclick="switchScreen('screen-setting')">
+                <img src="setting.png" alt="SETTING">
+            </button>
+        </div>
+    </div>
+
+    <div id="screen-shop" class="screen">
+        <div class="content-center">
+            <div class="shop-text" style="color:#ffde59;" id="shop-koin">KOIN: 0</div>
+            <div class="shop-text" style="color:white; margin-bottom:25px;" id="shop-efek">EFEK DIMILIKI: 0</div>
+            
+            <button class="btn-menu btn-img-wrapper" onclick="beliEfek()">
+                <img src="beli-efek-5-koin.png" alt="BELI EFEK">
+            </button>
+            <button class="btn-menu btn-img-wrapper" onclick="switchScreen('screen-menu')">
+                <img src="back.png" alt="BACK">
+            </button>
+        </div>
+    </div>
+
+    <div id="screen-setting" class="screen">
+        <div class="content-center">
+            <button class="btn-menu btn-img-wrapper" id="btn-suara-on" onclick="setSound(true)">
+                <img src="suara-on.png" alt="SUARA ON">
+            </button>
+            <button class="btn-menu btn-img-wrapper" id="btn-suara-off" onclick="setSound(false)">
+                <img src="suara-of.png" alt="SUARA OFF">
+            </button>
+            
+            <input type="text" id="input-key" placeholder="MASUKAN KEY...">
+            
+            <button class="btn-menu btn-img-wrapper" onclick="cekKey()">
+                <img src="submit-key.png" alt="SUBMIT KEY">
+            </button>
+            
+            <button class="btn-menu btn-img-wrapper" onclick="switchScreen('screen-menu')">
+                <img src="back.png" alt="BACK">
+            </button>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div id="game-canvas-area">
+            
+            <div id="ui-top">
+                <div id="score-board">
+                    <div class="score-text" id="ui-score">SCOR: 0</div>
+                    <div class="score-text" id="ui-high">HIGH: 0</div>
+                    <div class="score-text" id="ui-jarak">JARAK: 0M</div>
+                    <div class="score-text" id="ui-koin" style="color:#ffde59;">KOIN: 0</div>
+                    <button id="btn-use-effect" onclick="pakaiEfek()">PAKAI EFEK (0)</button>
+                </div>
+                <button id="btn-pause" onclick="togglePause()"><img src="tombol-=.png" alt="PAUSE"></button>
+            </div>
+            
+            <div id="start-overlay">KLIK "STAR" UNTUK MAIN</div>
+
+            <canvas id="gameCanvas"></canvas>
+
+            <div id="popup-overlay">
+                <div class="popup-title-main" id="popup-main-text">JEDA</div>
+                <div class="popup-title-sub" id="popup-sub-text"></div>
+                
+                <button class="btn-menu btn-img-wrapper" id="btn-lanjut" onclick="togglePause()">
+                    <img src="resume.png" alt="LANJUT">
+                </button>
+                <button class="btn-menu btn-img-wrapper" onclick="startGameFlow()">
+                    <img src="replay.png" alt="REPLAY">
+                </button>
+                <button class="btn-menu btn-img-wrapper" onclick="quitGame()">
+                    <img src="quit-game.png" alt="QUIT GAME">
+                </button>
+            </div>
+        </div>
+
+        <div id="controls-area">
+            <div class="d-pad">
+                <button id="btn-left" class="control-img-btn">
+                    <img src="mundur.png" alt="KIRI">
+                </button>
+                <button id="btn-right" class="control-img-btn">
+                    <img src="maju.png" alt="KANAN">
+                </button>
+            </div>
+            <button id="btn-start-game" class="control-img-btn" onclick="startGameFlow()">
+                <img src="star.png" style="width: 80px; height: 80px;" alt="STAR">
+            </button>
+            <button id="btn-jump" class="control-img-btn">
+                <img src="up.png" style="width: 80px; height: 80px;" alt="UP">
+            </button>
+        </div>
+    </div>
+
+    <div class="footer-title" style="position:relative;">
+        <div style="position:absolute; left:15px; top:50%; transform:translateY(-50%); color:white !important; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000 !important; text-align: left; font-size: 16px; line-height: 1.2;">
+            DEV JHON338<br>VERSI 2.5
+        </div>
+        
+        <span id="admin-badge" style="display:none; position:absolute; right:15px; top:50%; transform:translateY(-50%);">
+            <img src="admin.png" alt="MODE AKTIF" style="height: 35px; filter: drop-shadow(2px 2px 0px #000);">
+        </span>
+    </div>
+
+    <div id="custom-alert-overlay">
+        <div id="custom-alert-box">
+            <div id="custom-alert-text">PESAN</div>
+            <button class="btn-menu btn-img-wrapper" onclick="closeCustomAlert()">
+                <img src="exit.png" alt="OKE BANG!">
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<audio id="bgm" loop>
+    <source src="Tetris.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+    const imgBMerah = new Image(); imgBMerah.src = 'b-merah.png';
+    const imgBPutih = new Image(); imgBPutih.src = 'b-putih.png';
+    const imgKoin = new Image(); imgKoin.src = 'koin.png';
+    const imgLoncat = new Image(); imgLoncat.src = 'loncat.png';
+    const imgMaju1 = new Image(); imgMaju1.src = 'maju-frame1.png';
+    const imgMaju2 = new Image(); imgMaju2.src = 'maju-frame2.png';
+    const imgJalan = new Image(); imgJalan.src = 'jalan.png';
+    
+    let playerFacingRight = true; 
+
+    function showCustomAlert(msg) {
+        document.getElementById('custom-alert-text').innerHTML = msg;
+        document.getElementById('custom-alert-overlay').style.display = 'flex';
+    }
+    function closeCustomAlert() {
+        document.getElementById('custom-alert-overlay').style.display = 'none';
+    }
+
+    const bgm = document.getElementById('bgm');
+    let soundEnabled = true;
+
+    let totalKoin = parseInt(localStorage.getItem('jhonRunKoin')) || 0;
+    let totalEfek = parseInt(localStorage.getItem('jhonRunEfek')) || 0;
+    
+    let originalEfek = parseInt(localStorage.getItem('jhonRunOriginalEfek')) || 0;
+    let originalKoin = parseInt(localStorage.getItem('jhonRunOriginalKoin')) || 0;
+    let isAdminMode = localStorage.getItem('jhonRunAdmin') === 'true';
+
+    if(isAdminMode) {
+        document.getElementById('admin-badge').style.display = 'inline';
+    }
+
+    function masukMenuPlay() {
+        switchScreen('screen-menu');
+        if(soundEnabled) { bgm.volume = 0.4; bgm.play().catch(e => {}); }
+    }
+
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        
+        if(screenId === 'screen-shop') {
+            document.getElementById('shop-koin').textContent = `KOIN: ${isAdminMode ? '999+' : totalKoin}`;
+            document.getElementById('shop-efek').textContent = `EFEK DIMILIKI: ${isAdminMode ? '999+' : totalEfek}`;
+        }
+        else if(screenId === 'screen-game') { 
+            document.getElementById('start-overlay').style.display = 'flex';
+            resizeCanvas(); 
+            renderInitialFrame(); 
+        } 
+        else { stopGame(); }
+    }
+
+    function quitGame() {
+        stopGame();
+        document.getElementById('popup-overlay').style.display = 'none';
+        isDead = false;
+        isPaused = false;
+        switchScreen('screen-menu');
+    }
+
+    function beliEfek() {
+        if (totalKoin >= 5) {
+            if(!isAdminMode) {
+                totalKoin -= 5;
+                totalEfek += 1;
+                localStorage.setItem('jhonRunKoin', totalKoin);
+                localStorage.setItem('jhonRunEfek', totalEfek);
+            }
+            document.getElementById('shop-koin').textContent = `KOIN: ${isAdminMode ? '999+' : totalKoin}`;
+            document.getElementById('shop-efek').textContent = `EFEK DIMILIKI: ${isAdminMode ? '999+' : totalEfek}`;
+        } else {
+            showCustomAlert("KOIN KUNING LU KURANG BANG!<br><span style='font-size:20px; color:white; text-shadow:2px 2px 0 #000;'>MAIN LAGI CARI KOIN!</span>");
+        }
+    }
+
+    function cekKey() {
+        const key = document.getElementById('input-key').value.trim().toUpperCase();
+        if (key === 'JHON338') {
+            if (!isAdminMode) {
+                originalEfek = totalEfek;
+                originalKoin = totalKoin;
+                localStorage.setItem('jhonRunOriginalEfek', originalEfek);
+                localStorage.setItem('jhonRunOriginalKoin', originalKoin);
+                
+                isAdminMode = true;
+                localStorage.setItem('jhonRunAdmin', 'true');
+                
+                totalEfek = 9999;
+                totalKoin = 9999;
+                localStorage.setItem('jhonRunEfek', totalEfek);
+                localStorage.setItem('jhonRunKoin', totalKoin);
+                
+                document.getElementById('admin-badge').style.display = 'inline';
+                showCustomAlert("MODE ADMIN AKTIF!<br><span style='font-size:20px; color:white; text-shadow:2px 2px 0 #000;'>EFEK & KOIN UNLIMITED (999+)</span>");
+            } else {
+                showCustomAlert("MODE ADMIN SUDAH AKTIF BANG!");
+            }
+        } else if (key === 'JHON') {
+            if (isAdminMode) {
+                isAdminMode = false;
+                localStorage.setItem('jhonRunAdmin', 'false');
+                
+                totalEfek = originalEfek; 
+                totalKoin = originalKoin; 
+                localStorage.setItem('jhonRunEfek', totalEfek);
+                localStorage.setItem('jhonRunKoin', totalKoin);
+                
+                document.getElementById('admin-badge').style.display = 'none';
+                showCustomAlert("KEMBALI KE MODE NORMAL!");
+            } else {
+                showCustomAlert("LU BELUM MASUK MODE ADMIN!");
+            }
+        } else if (key === 'JHONFREE') {
+            totalEfek += 10;
+            localStorage.setItem('jhonRunEfek', totalEfek);
+            showCustomAlert("MANTAP!<br><span style='font-size:20px; color:white; text-shadow:2px 2px 0 #000;'>DAPAT 10 EFEK GRATIS!</span>");
+        } else {
+            showCustomAlert("KEY SALAH BANG!");
+        }
+        document.getElementById('input-key').value = '';
+    }
+
+    const btnSuaraOn = document.getElementById('btn-suara-on');
+    const btnSuaraOff = document.getElementById('btn-suara-off');
+    function setSound(isOn) {
+        soundEnabled = isOn;
+        if(soundEnabled) {
+            btnSuaraOn.style.backgroundColor = '#ff3131'; btnSuaraOn.style.color = 'white';
+            btnSuaraOff.style.backgroundColor = 'white'; btnSuaraOff.style.color = 'black';
+            if(!document.getElementById('screen-splash').classList.contains('active')) bgm.play().catch(e=>{});
+        } else {
+            btnSuaraOff.style.backgroundColor = '#ff3131'; btnSuaraOff.style.color = 'white';
+            btnSuaraOn.style.backgroundColor = 'white'; btnSuaraOn.style.color = 'black';
+            bgm.pause();
+        }
+    }
+    setSound(true);
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    const uiScore = document.getElementById('ui-score');
+    const uiHigh = document.getElementById('ui-high');
+    const uiJarak = document.getElementById('ui-jarak');
+    const uiKoin = document.getElementById('ui-koin');
+    const btnUseEffect = document.getElementById('btn-use-effect');
+    
+    const popupOverlay = document.getElementById('popup-overlay');
+    const popupMainText = document.getElementById('popup-main-text');
+    const popupSubText = document.getElementById('popup-sub-text');
+    const btnLanjut = document.getElementById('btn-lanjut');
+
+    let highScore = localStorage.getItem('jhonRunScoreV3') || 0;
+    uiHigh.textContent = `HIGH: ${highScore}`;
+
+    function resizeCanvas() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    let frameCount = 0; 
+    let animationId;
+    let gameRunning = false;
+    let isPaused = false;
+    let isDead = false;
+    let distance_meters = 0;
+    let totalScore = 0;
+    
+    let effectActive = false;
+    let effectTimer = 0;
+    
+    const player = { x: 50, y: 0, r: 20, vx: 0, vy: 0, speed: 4.5, jumpPower: -12, onGround: false, isClimbing: false };
+    const gravity = 0.6;
+    let obstacles = []; 
+    let platforms = []; 
+    let points = []; 
+
+    let blockCounter = 0;
+    let nextCoinBlock = 4;
+
+    function renderInitialFrame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        if (imgJalan.complete && imgJalan.naturalHeight !== 0) {
+            ctx.drawImage(imgJalan, 0, canvas.height - 30, canvas.width, 30);
+        } else {
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, canvas.height - 30, canvas.width, 30);
+            ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.moveTo(0, canvas.height-30); ctx.lineTo(canvas.width, canvas.height-30); ctx.stroke();
+        }
+
+        uiKoin.textContent = `KOIN: ${isAdminMode ? '999+' : totalKoin}`;
+        btnUseEffect.textContent = `PAKAI EFEK (${isAdminMode ? '999+' : totalEfek})`;
+        btnUseEffect.style.background = "transparent";
+    }
+
+    function gameLoop() {
+        if (!gameRunning) return;
+        updateGame();
+        animationId = requestAnimationFrame(gameLoop);
+    }
+
+    function startGameFlow() {
+        document.getElementById('start-overlay').style.display = 'none';
+        
+        gameRunning = true; isPaused = false; isDead = false;
+        popupOverlay.style.display = 'none';
+        
+        distance_meters = 0; totalScore = 0; frameCount = 0;
+        blockCounter = 0; nextCoinBlock = 4;
+        
+        effectActive = false; effectTimer = 0;
+        btnUseEffect.textContent = `PAKAI EFEK (${isAdminMode ? '999+' : totalEfek})`;
+        btnUseEffect.style.background = "transparent";
+        
+        uiScore.textContent = `SCOR: 0`;
+        uiJarak.textContent = `JARAK: 0M`;
+        uiKoin.textContent = `KOIN: ${isAdminMode ? '999+' : totalKoin}`;
+        
+        obstacles = []; platforms = []; points = [];
+        player.x = 50; player.y = canvas.height - 30 - (player.r * 2); player.vy = 0;
+        playerFacingRight = true;
+
+        if(soundEnabled) bgm.play().catch(e=>{});
+        cancelAnimationFrame(animationId);
+        gameLoop();
+    }
+
+    function stopGame() { gameRunning = false; cancelAnimationFrame(animationId); }
+
+    function pakaiEfek() {
+        if(!gameRunning || isPaused || isDead || effectActive) return;
+        if(totalEfek > 0) {
+            if(!isAdminMode) {
+                totalEfek -= 1;
+                localStorage.setItem('jhonRunEfek', totalEfek);
+            }
+            effectActive = true;
+            effectTimer = 600; 
+            btnUseEffect.style.background = "transparent"; 
+        }
+    }
+
+    function togglePause() {
+        if(isDead) return; 
+        isPaused = !isPaused;
+        if(isPaused) {
+            popupMainText.textContent = "JEDA";
+            popupMainText.style.color = "white";
+            popupSubText.textContent = "";
+            btnLanjut.style.display = "block"; 
+            popupOverlay.style.display = 'flex';
+            if (gameRunning) bgm.pause(); 
+        } else {
+            popupOverlay.style.display = 'none';
+            if(soundEnabled) bgm.play();
+        }
+    }
+
+    function gameOver() {
+        stopGame();
+        isDead = true;
+        
+        popupMainText.textContent = "MATI KAU BANG!";
+        popupMainText.style.color = "#ff3131";
+        popupSubText.textContent = "COBA LAGI!";
+        
+        btnLanjut.style.display = "none"; 
+        popupOverlay.style.display = 'flex';
+        
+        if (totalScore > highScore) {
+            highScore = totalScore;
+            localStorage.setItem('jhonRunScoreV3', highScore);
+            uiHigh.textContent = `HIGH: ${highScore}`;
+        }
+    }
+
+    function generateWorld() {
+        if (platforms.length === 0 || platforms[platforms.length - 1].x < canvas.width - 200) {
+            blockCounter++;
+            let pX = canvas.width + Math.random() * 50;
+            let pY = canvas.height - 30 - 60 - Math.random() * 30;
+            let pW = 80; 
+            platforms.push({ x: pX, y: pY, w: pW, h: 20 });
+            
+            if (blockCounter === nextCoinBlock) {
+                let numCoins = Math.random() < 0.5 ? 1 : 2;
+                points.push({ x: pX + (pW/2) - (numCoins===2 ? 15 : 0), y: pY - 20, r: 12, collected: false });
+                if(numCoins === 2) {
+                    points.push({ x: pX + (pW/2) + 15, y: pY - 20, r: 12, collected: false });
+                }
+                nextCoinBlock += Math.floor(Math.random() * 2) + 2; 
+            }
+        }
+
+        if (obstacles.length === 0 || obstacles[obstacles.length - 1].x < canvas.width - 250) {
+            obstacles.push({
+                x: canvas.width + 100 + Math.random() * 100,
+                y: canvas.height - 30 - 35,
+                w: 35, h: 35
+            });
+        }
+    }
+
+    function rectIntersect(r1, r2) {
+        return !(r2.left > r1.right || r2.right < r1.left || r2.top > r1.bottom || r2.bottom < r1.top);
+    }
+
+    function updateGame() {
+        if(isPaused || isDead) return;
+
+        let bgSpeed = 2.5;
+        let obsSpeed = 3.5;
+        
+        if (effectActive) {
+            effectTimer--;
+            bgSpeed = 5.0; 
+            obsSpeed = 6.0;
+            player.speed = 8;
+            btnUseEffect.textContent = `EFEK AKTIF! (${Math.ceil(effectTimer/60)}s)`;
+            
+            if (effectTimer <= 0) {
+                effectActive = false;
+                player.speed = 4.5;
+                btnUseEffect.style.background = "transparent";
+                btnUseEffect.textContent = `PAKAI EFEK (${isAdminMode ? '999+' : totalEfek})`;
+            }
+        }
+
+        if (!player.isClimbing) player.vy += gravity;
+        player.x += player.vx;
+        player.y += player.vy;
+
+        if(player.x - player.r < 0) player.x = player.r;
+        if(player.x + player.r > canvas.width) player.x = canvas.width - player.r;
+
+        const floorY = canvas.height - 30;
+        if(player.y + player.r > floorY) {
+            player.y = floorY - player.r; player.vy = 0;
+            player.onGround = true; player.isClimbing = false;
+        }
+
+        // BAGIAN INI UNTUK MEMBEDAKAN JARAK DAN SKOR 
+        distance_meters += (effectActive ? 0.1 : 0.05);
+        totalScore = Math.floor(distance_meters * 15); // Skor dikalikan biar gak sama persis
+        uiJarak.textContent = `JARAK: ${Math.floor(distance_meters)}M`;
+        uiScore.textContent = `SCOR: ${totalScore}`;
+
+        let pRect = { left: player.x - player.r, right: player.x + player.r, top: player.y - player.r, bottom: player.y + player.r };
+
+        platforms.forEach(plat => {
+            let platRect = { left: plat.x, right: plat.x + plat.w, top: plat.y, bottom: plat.y + plat.h };
+            plat.x -= bgSpeed; 
+            
+            if(rectIntersect(pRect, platRect)) {
+                if(player.vy > 0 && player.y < plat.y) {
+                    player.y = plat.y - player.r; player.vy = 0;
+                    player.onGround = true; player.isClimbing = false;
+                } else if (player.vy < 0 && player.y > plat.y) {
+                    player.y = plat.y + plat.h + player.r; 
+                    player.vy = 0;
+                }
+            }
+        });
+
+        points.forEach((pt, index) => {
+            pt.x -= bgSpeed;
+            let ptRect = { left: pt.x - pt.r, right: pt.x + pt.r, top: pt.y - pt.r, bottom: pt.y + pt.r };
+            if(!pt.collected && rectIntersect(pRect, ptRect)) {
+                pt.collected = true; 
+                if(!isAdminMode) {
+                    totalKoin += 1; 
+                    localStorage.setItem('jhonRunKoin', totalKoin);
+                }
+                uiKoin.textContent = `KOIN: ${isAdminMode ? '999+' : totalKoin}`;
+            }
+        });
+
+        obstacles.forEach(obs => {
+            obs.x -= obsSpeed;
+            let obsRect = { left: obs.x, right: obs.x + obs.w, top: obs.y, bottom: obs.y + obs.h };
+            if(!effectActive && rectIntersect(pRect, obsRect)) gameOver();
+        });
+
+        platforms = platforms.filter(p => p.x + p.w > 0);
+        obstacles = obstacles.filter(o => o.x + o.w > 0);
+        points = points.filter(pt => pt.x + pt.r > 0 && !pt.collected); 
+
+        generateWorld();
+        drawGame();
+    }
+
+    function drawGame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (imgJalan.complete && imgJalan.naturalHeight !== 0) {
+            ctx.drawImage(imgJalan, 0, canvas.height - 30, canvas.width, 30);
+        } else {
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, canvas.height - 30, canvas.width, 30);
+            ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.moveTo(0, canvas.height-30); ctx.lineTo(canvas.width, canvas.height-30); ctx.stroke();
+        }
+
+        platforms.forEach(p => { 
+            if (imgBPutih.complete && imgBPutih.naturalHeight !== 0) {
+                ctx.drawImage(imgBPutih, p.x, p.y, p.w, p.h);
+            } else {
+                ctx.fillStyle = '#fff'; ctx.lineWidth = 4; ctx.fillRect(p.x, p.y, p.w, p.h); ctx.strokeRect(p.x, p.y, p.w, p.h); 
+            }
+        });
+
+        points.forEach(pt => {
+            if(!pt.collected) {
+                if (imgKoin.complete && imgKoin.naturalHeight !== 0) {
+                    ctx.drawImage(imgKoin, pt.x - pt.r, pt.y - pt.r, pt.r * 2, pt.r * 2);
+                } else {
+                    ctx.fillStyle = '#ffde59'; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+                }
+            }
+        });
+
+        obstacles.forEach(o => { 
+            if (imgBMerah.complete && imgBMerah.naturalHeight !== 0) {
+                ctx.drawImage(imgBMerah, o.x, o.y, o.w, o.h);
+            } else {
+                ctx.fillStyle = '#ff3131'; ctx.lineWidth = 4; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.strokeRect(o.x, o.y, o.w, o.h); 
+            }
+        });
+
+        // TAMBAHAN HITUNGAN MUNDUR SAAT EFEK AKTIF DI TENGAH LAYAR
+        if (effectActive) {
+            ctx.save();
+            ctx.font = '80px "Luckiest Guy", cursive';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffde59'; // Warna kuning terang kayak koin
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = '#000';
+            let sisaWaktu = Math.ceil(effectTimer / 60);
+            ctx.strokeText(sisaWaktu, canvas.width / 2, canvas.height / 3);
+            ctx.fillText(sisaWaktu, canvas.width / 2, canvas.height / 3);
+            ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        
+        if (!playerFacingRight) {
+            ctx.scale(-1, 1);
+        }
+
+        let currentImg = imgMaju1;
+        
+        if (!player.onGround && !player.isClimbing) {
+            currentImg = imgLoncat;
+        } else {
+            if (player.vx !== 0) {
+                currentImg = (Math.floor(frameCount / 8) % 2 === 0) ? imgMaju1 : imgMaju2;
+            } else {
+                currentImg = imgMaju1;
+            }
+        }
+
+        if (currentImg.complete && currentImg.naturalHeight !== 0) {
+            let imgSize = player.r * 2.5; 
+            ctx.drawImage(currentImg, -imgSize/2, -imgSize/2, imgSize, imgSize);
+        } else {
+            ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2);
+            ctx.fillStyle = effectActive ? (frameCount % 10 < 5 ? '#38b6ff' : '#000') : '#000'; 
+            ctx.fill(); ctx.stroke();
+        }
+        
+        ctx.restore();
+        
+        frameCount++;
+    }
+
+    function doMove(dir) {
+        if(!gameRunning || isPaused || isDead) return;
+        if(dir === 'left') { 
+            player.vx = -player.speed; 
+            playerFacingRight = false; 
+        }
+        if(dir === 'right') { 
+            player.vx = player.speed; 
+            playerFacingRight = true;  
+        }
+        player.isClimbing = false; 
+    }
+    
+    function stopMove() { player.vx = 0; }
+    
+    function doJumpOrClimb() {
+        if(!gameRunning || isPaused || isDead) return;
+        
+        let pRect = { left: player.x - player.r, right: player.x + player.r, top: player.y - player.r, bottom: player.y + player.r };
+        let isNearPlatform = false;
+
+        platforms.forEach(plat => {
+            let platRect = { left: plat.x, right: plat.x + plat.w, top: plat.y, bottom: plat.y + plat.h };
+            if (rectIntersect(pRect, platRect)) isNearPlatform = true;
+        });
+
+        if (isNearPlatform) {
+            if (player.vy >= -2) {
+                player.isClimbing = true; player.vy = -4.5; player.onGround = false;
+            }
+        } else if (player.onGround) {
+            player.vy = player.jumpPower; player.onGround = false; player.isClimbing = false;
+        }
+    }
+
+    function bindBtn(id, startFunc, endFunc) {
+        const btn = document.getElementById(id);
+        btn.addEventListener('touchstart', (e) => { e.preventDefault(); startFunc(); }, {passive: false});
+        btn.addEventListener('touchend', (e) => { e.preventDefault(); endFunc(); }, {passive: false});
+        btn.addEventListener('mousedown', startFunc);
+        btn.addEventListener('mouseup', endFunc);
+        btn.addEventListener('mouseleave', endFunc);
+    }
+
+    bindBtn('btn-left', () => doMove('left'), stopMove);
+    bindBtn('btn-right', () => doMove('right'), stopMove);
+    bindBtn('btn-jump', doJumpOrClimb, () => { player.isClimbing = false; }); 
+
+</script>
+</body>
+</html>
+
